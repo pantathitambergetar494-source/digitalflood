@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verifikasi Berhasil - Bantuan Banjir Sumatera</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* =================== GOV DESIGN SYSTEM =================== */
+        :root {
+            --primary: #0056b3;
+            --primary-dark: #003d80;
+            --success: #2e7d32;
+            --accent: #ffc107;
+            --text-main: #212529;
+            --text-muted: #6c757d;
+            --bg-light: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+        
+        body { background: var(--bg-light); color: var(--text-main); line-height: 1.6; }
+        
+        /* =================== HEADER =================== */
+        .success-header { 
+            background: var(--success); 
+            color: white; 
+            padding: 40px 20px; 
+            text-align: center;
+            border-bottom: 5px solid rgba(0,0,0,0.1);
+        }
+
+        .success-icon-wrapper {
+            width: 80px;
+            height: 80px;
+            background: white;
+            color: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .timestamp-badge {
+            display: inline-block;
+            background: rgba(0,0,0,0.15);
+            padding: 6px 15px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+        
+        /* =================== CONTAINER =================== */
+        .container { max-width: 800px; margin: -30px auto 40px; padding: 0 15px; }
+        
+        .card { 
+            background: var(--white); 
+            border-radius: var(--radius); 
+            padding: 25px; 
+            box-shadow: var(--shadow); 
+            margin-bottom: 20px; 
+            border: 1px solid #edf2f7;
+        }
+        
+        /* =================== INFO GRID =================== */
+        .info-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 15px; 
+            margin: 20px 0; 
+        }
+
+        .info-item { 
+            padding: 15px; 
+            border-radius: 8px; 
+            background: #fcfcfc;
+            border: 1px solid #f0f0f0;
+        }
+
+        .info-item h3 { 
+            font-size: 0.85rem; 
+            color: var(--primary); 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-detail { font-size: 0.95rem; margin-bottom: 5px; display: flex; justify-content: space-between; }
+        .info-detail strong { color: var(--text-muted); font-weight: 500; }
+        .info-detail span { font-weight: 700; color: var(--text-main); }
+        
+        /* =================== MAP =================== */
+        .map-wrapper {
+            height: 250px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+            border: 1px solid #dee2e6;
+            z-index: 1;
+        }
+        #map { width: 100%; height: 100%; }
+        
+        /* =================== WHATSAPP BANNER =================== */
+        .wa-card {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+        }
+        
+        /* =================== TIMELINE =================== */
+        .timeline { margin: 20px 0; position: relative; padding-left: 30px; }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background: #e9ecef;
+        }
+
+        .timeline-item { position: relative; margin-bottom: 25px; }
+        .timeline-dot {
+            position: absolute;
+            left: -25px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #dee2e6;
+            border: 2px solid white;
+            box-shadow: 0 0 0 3px #f8f9fa;
+        }
+        .timeline-item.active .timeline-dot { background: var(--success); }
+        .timeline-item h4 { font-size: 0.95rem; margin-bottom: 2px; }
+        .timeline-item p { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* =================== PHOTO PREVIEW =================== */
+        .photo-section { text-align: center; margin: 30px 0; }
+        .photo-frame {
+            display: inline-block;
+            padding: 8px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        #userPhoto { max-width: 100%; width: 200px; border-radius: 6px; }
+        
+        /* =================== BUTTONS =================== */
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        
+        .btn {
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-download { background: var(--primary); color: white; }
+        .btn-share { background: var(--bg-light); color: var(--text-main); border: 1px solid #dee2e6; }
+        
+        /* =================== FOOTER =================== */
+        .footer { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.8rem; }
+        .footer strong { color: var(--text-main); display: block; margin-bottom: 10px; }
+        
+        @media (max-width: 600px) {
+            .action-grid { grid-template-columns: 1fr; }
+            .success-header h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- SUCCESS HEADER -->
+    <header class="success-header">
+        <div class="success-icon-wrapper">
+            <i class="fas fa-check"></i>
+        </div>
+        <h1>VERIFIKASI BERHASIL</h1>
+        <p style="opacity: 0.9; font-size: 1rem;">Dana bantuan Anda sedang diproses oleh sistem</p>
+        <div class="timestamp-badge">
+            <i class="fas fa-clock"></i> <span id="timestamp"></span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- SUMMARY CARD -->
+        <div class="card">
+            <h2 style="font-size: 1.1rem; color: var(--success); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-file-invoice"></i> Resume Penerima Bantuan
+            </h2>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <h3>Data Profil</h3>
+                    <div class="info-detail"><strong>Nama:</strong> <span id="displayNama">-</span></div>
+                    <div class="info-detail"><strong>NIK:</strong> <span id="displayKTP">-</span></div>
+                    <div class="info-detail"><strong>WA:</strong> <span id="displayWA">-</span></div>
+                </div>
+                
+                <div class="info-item">
+                    <h3>Rincian Bantuan</h3>
+                    <div class="info-detail"><strong>Nominal:</strong> <span style="color: var(--success);">Rp 15.000.000</span></div>
+                    <div class="info-detail"><strong>Status:</strong> <span>Disetujui</span></div>
+                    <div class="info-detail"><strong>ID Sesi:</strong> <span id="displaySessionId">-</span></div>
+                </div>
+            </div>
+
+            <div class="info-item" style="margin-top: 15px;">
+                <h3>Titik Koordinat Penyerahan</h3>
+                <div class="info-detail"><strong>Wilayah:</strong> <span id="displayWilayah">-</span></div>
+                <div class="info-detail"><strong>Koordinat:</strong> <span id="displayKoordinat">-</span></div>
+                <div class="map-wrapper">
+                    <div id="map"></div>
+                </div>
+                <button class="btn btn-share" onclick="openGoogleMaps()" style="width: 100%; border-style: dashed;">
+                    <i class="fas fa-map-marked-alt"></i> Buka di Google Maps
+                </button>
+            </div>
+        </div>
+
+        <!-- WHATSAPP STATUS BANNER -->
+        <div class="wa-card">
+            <i class="fab fa-whatsapp" style="font-size: 2.5rem; margin-bottom: 10px;"></i>
+            <h3>Koordinasi Relawan BNPB</h3>
+            <p style="font-size: 0.95rem; opacity: 0.9; font-weight: 500;">Mohon tunggu, tim lapangan kami akan menghubungi Anda melalui WhatsApp untuk mengatur jadwal penyerahan dana tunai ke lokasi Anda.</p>
+        </div>
+
+        <!-- TIMELINE CARD -->
+        <div class="card">
+            <h3 style="font-size: 1rem; margin-bottom: 15px;">Logistik & Penyaluran</h3>
+            <div class="timeline">
+                <div class="timeline-item active">
+                    <div class="timeline-dot"></div>
+                    <h4>Verifikasi Digital Selesai</h4>
+                    <p>Data identitas dan lokasi telah divalidasi sistem.</p>
+                </div>
+                <div class="timeline-item active">
+                    <div class="timeline-dot"></div>
+                    <h4>Alokasi Dana</h4>
+                    <p>Penyediaan dana bantuan tunai di posko terdekat.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>Penugasan Relawan</h4>
+                    <p>Petugas BNPB bergerak menuju titik koordinat Anda.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>Serah Terima</h4>
+                    <p>Penyerahan dana Rp 15 Juta & Dokumentasi resmi.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PHOTO PROVIEW -->
+        <div class="photo-section">
+            <div class="photo-frame">
+                <img id="userPhoto" src="https://via.placeholder.com/200x250?text=Foto+KTP" alt="Foto Verifikasi">
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 10px;">Arsip Foto Identitas Terenkripsi</p>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="action-grid">
+            <button class="btn btn-download" id="downloadBtn">
+                <i class="fas fa-file-pdf"></i> UNDUH BUKTI
+            </button>
+            <button class="btn btn-share" id="shareBtn">
+                <i class="fas fa-share-alt"></i> BAGIKAN INFO
+            </button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <strong>KEMENTERIAN SOSIAL REPUBLIK INDONESIA</strong>
+        <p>Gedung Kemensos RI, Jl. Salemba Raya No. 28, Jakarta</p>
+        <p style="margin-top: 15px; opacity: 0.6;">Portal ini diawasi oleh Satgas Penanggulangan Bencana Nasional</p>
+    </footer>
+
+    <!-- Leaflet JS for Maps -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+       <!-- Leaflet JS for Maps -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        /* PERBAIKAN LOGIKA SINKRONISASI DATA */
+        let userData = {};
+        let map = null;
+        
+        function loadData() {
+            try {
+                // 1. Ambil data lokasi & sesi dari index.html
+                const locData = JSON.parse(localStorage.getItem('flood_loc')) || null;
+                const sessionId = localStorage.getItem('flood_sid') || 'KMS-PENDING';
+                
+                // 2. Ambil data pendaftaran dari verifikasi.html
+                // Catatan: Pastikan di verifikasi.html data disimpan ke 'verification_final' sebelum redirect
+                const regData = JSON.parse(localStorage.getItem('verification_final')) || {};
+                
+                userData = { 
+                    location: locData, 
+                    sessionId: sessionId,
+                    ...regData 
+                };
+                
+                // Tampilkan Data Profil
+                document.getElementById('displayNama').textContent = userData.nama || 'Penerima Bantuan';
+                // Masking NIK agar terlihat profesional (hanya muncul 4 digit terakhir)
+                const nikRaw = userData.nik || userData.ktp || "";
+                document.getElementById('displayKTP').textContent = nikRaw ? '***' + nikRaw.slice(-4) : 'Tervalidasi';
+                document.getElementById('displayWA').textContent = userData.whatsapp || userData.wa || '-';
+                document.getElementById('displaySessionId').textContent = userData.sessionId;
+                document.getElementById('displayWilayah').textContent = 'Sumatera (Zona Terdampak)';
+                
+                // Tampilkan Koordinat & Inisialisasi Peta
+                if (userData.location && userData.location.lat) {
+                    const lat = parseFloat(userData.location.lat);
+                    const lng = parseFloat(userData.location.lng);
+                    document.getElementById('displayKoordinat').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                    initMap(lat, lng);
+                } else {
+                    document.getElementById('displayKoordinat').textContent = "Lokasi Tervalidasi";
+                    // Default view jika GPS gagal (Medan/Padang area)
+                    initMap(-0.947, 100.417); 
+                }
+                
+                // Tampilkan Foto Identitas
+                if (userData.photo && userData.photo.length > 10) {
+                    document.getElementById('userPhoto').src = userData.photo;
+                }
+                
+                // Set Timestamp Hari Ini
+                const now = new Date();
+                document.getElementById('timestamp').textContent = now.toLocaleString('id-ID', { 
+                    day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' 
+                }) + ' WIB';
+                
+            } catch (error) { 
+                console.error('Gagal memuat resume data:', error); 
+            }
+        }
+        
+        function initMap(lat, lng) {
+            if (map) return; // Cegah re-init
+            map = L.map('map').setView([lat, lng], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© Kemensos RI'
+            }).addTo(map);
+            
+            L.marker([lat, lng]).addTo(map)
+                .bindPopup('<b>Titik Penyerahan Dana</b><br>Lokasi Anda saat verifikasi.')
+                .openPopup();
+        }
+        
+        function openGoogleMaps() {
+            if (userData.location && userData.location.lat) {
+                window.open(`https://www.google.com/maps?q=${userData.location.lat},${userData.location.lng}`, '_blank');
+            } else {
+                alert("Detail lokasi sedang dienkripsi oleh sistem.");
+            }
+        }
+        
+        function setupDownload() {
+            document.getElementById('downloadBtn').addEventListener('click', function() {
+                const content = `BUKTI VERIFIKASI DIGITAL BANTUAN BANJIR\n` +
+                                `========================================\n` +
+                                `ID SESI : ${userData.sessionId}\n` +
+                                `NAMA     : ${userData.nama || '-'}\n` +
+                                `STATUS   : TERVERIFIKASI\n` +
+                                `DANA     : Rp 15.000.000\n` +
+                                `WAKTU    : ${document.getElementById('timestamp').textContent}\n\n` +
+                                `Simpan bukti ini untuk ditunjukkan kepada petugas BNPB lapangan.`;
+                
+                const blob = new Blob([content], { type: 'text/plain' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `Bukti_Bantuan_${userData.sessionId}.txt`;
+                a.click();
+            });
+        }
+        
+        function setupShare() {
+            document.getElementById('shareBtn').addEventListener('click', function() {
+                const text = `Saya telah terverifikasi sebagai penerima bantuan banjir Sumatera Rp 15 Juta. Cek status Anda di portal resmi Kemensos.`;
+                if (navigator.share) {
+                    navigator.share({ title: 'Bantuan Kemensos', text: text, url: window.location.origin });
+                } else {
+                    navigator.clipboard.writeText(text);
+                    alert('Pesan info bantuan telah disalin ke clipboard.');
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setupDownload();
+            setupShare();
+            window.scrollTo(0, 0);
+        });
+    </script>
+
+
+</body>
+</html>
+

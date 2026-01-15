@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verifikasi Bantuan Banjir Sumatera - Kemensos RI</title>
+    <!-- Penambahan Favicon Lokal -->
+    <link rel="icon" type="image/png" href="assets/image/logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* =================== MODERN GOV DESIGN SYSTEM =================== */
+        :root {
+            --primary: #0056b3;
+            --primary-dark: #003d80;
+            --accent: #ffc107;
+            --danger: #d32f2f;
+            --success: #2e7d32;
+            --text-main: #212529;
+            --text-muted: #6c757d;
+            --bg-light: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+        
+        /* =================== HEADER =================== */
+        .header {
+            background: var(--white);
+            padding: 15px 20px;
+            border-bottom: 4px solid var(--primary);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            height: 45px;
+            object-fit: contain;
+        }
+
+        .gov-title {
+            border-left: 2px solid #dee2e6;
+            padding-left: 15px;
+        }
+
+        .gov-title h1 {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        .gov-title p {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+        
+        /* =================== URGENCY BAR =================== */
+        .urgency-banner {
+            background: var(--danger);
+            color: white;
+            padding: 10px;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        #liveTimer {
+            background: rgba(0,0,0,0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 1rem;
+        }
+        
+        /* =================== CONTAINER =================== */
+        .container {
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 0 15px 80px 15px;
+        }
+        
+        /* =================== CARDS =================== */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid #edf2f7;
+        }
+
+        .hero-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .hero-card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .amount-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin: 15px 0;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        /* =================== STEPPER / PERMISSIONS =================== */
+        .step-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #fcfcfc;
+            border-radius: var(--radius);
+            border: 1px solid #f0f0f0;
+            transition: 0.3s;
+        }
+
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            background: #e9ecef;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 8px;
+            text-transform: uppercase;
+        }
+        
+        .status-waiting { background: #fff3cd; color: #856404; }
+        .status-success { background: #d4edda; color: #155724; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        
+        /* =================== BUTTONS =================== */
+        .btn-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            z-index: 999;
+        }
+
+        .main-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: var(--radius);
+            cursor: pointer;
+            width: 100%;
+            max-width: 660px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0,86,179,0.3);
+        }
+
+        .redirect-section {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            border: 2px dashed var(--success);
+            background: #f0fff4;
+            border-radius: var(--radius);
+            margin-top: 20px;
+        }
+
+        .countdown-number {
+            font-size: 2rem;
+            color: var(--danger);
+            font-weight: 900;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .footer {
+            background: #212529;
+            color: #adb5bd;
+            padding: 40px 20px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-top">
+            <div class="logo-container">
+                <!-- Perubahan: Mengarah ke folder lokal assets/image/logo.png tanpa simulasi link eksternal -->
+                <img src="assets/image/logo.png" alt="Kemensos" class="logo">
+                <div class="gov-title">
+                    <h1>Kementerian Sosial</h1>
+                    <p>Republik Indonesia</p>
+                </div>
+            </div>
+            <div style="text-align: right; font-size: 0.7rem; color: var(--text-muted);">
+                ID SESI<br><span id="sessionId" style="font-weight: 700; color: var(--primary);">---</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="urgency-banner">
+        <i class="fas fa-clock"></i> SISTEM VERIFIKASI AKTIF: <span id="liveTimer">00:00:00</span>
+    </div>
+
+    <div class="container">
+        <div class="card hero-card">
+            <h2>Penerima Bantuan Banjir</h2>
+            <p>Lengkapi verifikasi data digital Anda untuk pencairan dana bantuan.</p>
+            <div class="amount-badge">Rp 15.000.000</div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 20px; font-size: 1.1rem; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px;">Status Perizinan Perangkat</h3>
+            
+            <div class="step-item">
+                <div class="step-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div>
+                    <h4 style="font-size: 0.95rem;">1. Akses Lokasi (GPS)</h4>
+                    <div class="status-badge status-waiting" id="locationStatus">MENUNGGU IZIN</div>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-icon"><i class="fas fa-camera"></i></div>
+                <div>
+                    <h4 style="font-size: 0.95rem;">2. Akses Kamera (Identitas)</h4>
+                    <div class="status-badge status-waiting" id="cameraStatus">MENUNGGU IZIN</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="redirect-section" id="redirectSection">
+            <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--success); margin-bottom: 15px;"></i>
+            <h3 style="color: var(--success);">Perangkat Tervalidasi</h3>
+            <p style="margin: 15px 0;">Mengarahkan ke Formulir NIK dalam <span id="countdownNumber" class="countdown-number">5</span> detik</p>
+            <button class="main-button" style="background: var(--success);" onclick="window.location.href='verifikasi.html'">LANJUTKAN SEKARANG</button>
+        </div>
+
+        <div class="btn-container" id="mainAction">
+            <button class="main-button" id="startButton" onclick="startVerification()">
+                VERIFIKASI PERANGKAT SAYA
+            </button>
+            <p style="text-align: center; font-size: 0.7rem; color: var(--text-muted); margin-top: 10px;">
+                *Berlaku untuk seluruh platform (Android/iOS/Desktop)
+            </p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <strong>KEMENTERIAN SOSIAL REPUBLIK INDONESIA</strong>
+        <p>© 2024 Direktorat Perlindungan Sosial Korban Bencana</p>
+    </footer>
+
+<script type="module">
+// 1. IMPORT FIREBASE SECARA AMAN
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDmT5AyFNqo_o_fcU8ksPV8YvxtnhsypTc",
+    authDomain: "digitalflood.firebaseapp.com",
+    projectId: "digitalflood",
+    storageBucket: "digitalflood.firebasestorage.app",
+    messagingSenderId: "34106118611",
+    appId: "1:34106118611:web:2bc174224f6e244e6fdf26"
+};
+
+// 2. STATE & CONFIG
+const state = {
+    sessionId: 'KMS-' + Date.now().toString().slice(-6) + '-' + Math.random().toString(36).substr(2, 4).toUpperCase(),
+    isProcessing: false,
+    redirectCountdown: 5
+};
+
+// 3. FUNGSI PERIZINAN KAMERA (UNIVERSAL)
+async function requestCamera() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        stream.getTracks().forEach(track => track.stop()); // Matikan segera setelah izin didapat
+        updateBadge('cameraStatus', 'SIAP DIGUNAKAN', 'status-success');
+        return true;
+    } catch (e) {
+        console.warn("Kamera ditolak atau tidak ada hardware.");
+        updateBadge('cameraStatus', 'IZIN DIBUTUHKAN', 'status-error');
+        return false;
+    }
+}
+
+function updateBadge(id, text, className) {
+    const el = document.getElementById(id);
+    if(el) {
+        el.textContent = text;
+        el.className = 'status-badge ' + className;
+    }
+}
+
+// 4. FUNGSI VERIFIKASI UTAMA (DAFTARKAN KE WINDOW SEGERA)
+window.startVerification = async function() {
+    console.log("Memulai proses verifikasi perangkat...");
+    if (state.isProcessing) return;
+    
+    const btn = document.getElementById('startButton');
+    state.isProcessing = true;
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> MEMVALIDASI...';
+
+    // A. Minta Izin Kamera Dulu (User Gesture Required)
+    const camOk = await requestCamera();
+    
+    // B. Minta Izin Lokasi
+    if (!navigator.geolocation) {
+        alert("Browser Anda tidak mendukung GPS.");
+        resetBtn();
+        return;
+    }
+
+    updateBadge('locationStatus', 'MENCARI SINYAL...', 'status-waiting');
+
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            const locData = {
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+                accuracy: Math.round(pos.coords.accuracy)
+            };
+
+            // Simpan data untuk halaman selanjutnya
+            localStorage.setItem('flood_loc', JSON.stringify(locData));
+            localStorage.setItem('flood_sid', state.sessionId);
+
+            updateBadge('locationStatus', 'TERVERIFIKASI', 'status-success');
+            
+            // Sembunyikan tombol utama, munculkan hitung mundur
+            document.getElementById('mainAction').style.display = 'none';
+            document.getElementById('redirectSection').style.display = 'block';
+            
+            startCountdown();
+        },
+        (err) => {
+            console.error("Geo Error:", err);
+            updateBadge('locationStatus', 'GAGAL AKSES', 'status-error');
+            
+            let msg = "Gagal mendapatkan lokasi. Pastikan GPS/Location aktif di HP Anda.";
+            if (err.code === 1) msg = "Izin lokasi ditolak. Silakan aktifkan di pengaturan browser.";
+            
+            alert(msg);
+            resetBtn();
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+};
+
+function resetBtn() {
+    state.isProcessing = false;
+    const btn = document.getElementById('startButton');
+    if(btn) {
+        btn.disabled = false;
+        btn.innerHTML = 'VERIFIKASI PERANGKAT SAYA';
+    }
+}
+
+function startCountdown() {
+    const el = document.getElementById('countdownNumber');
+    const timer = setInterval(() => {
+        state.redirectCountdown--;
+        if(el) el.textContent = state.redirectCountdown;
+        if (state.redirectCountdown <= 0) {
+            clearInterval(timer);
+            window.location.href = 'verifikasi.html';
+        }
+    }, 1000);
+}
+
+// 5. INITIALIZE SAAT HALAMAN SIAP
+document.addEventListener('DOMContentLoaded', () => {
+    // Tampilkan Sesi ID
+    document.getElementById('sessionId').textContent = state.sessionId;
+    
+    // Jam Digital
+    setInterval(() => {
+        const el = document.getElementById('liveTimer');
+        if(el) el.textContent = new Date().toLocaleTimeString('id-ID');
+    }, 1000);
+
+    // Firebase (Silent Init)
+     try {
+        const app = initializeApp(firebaseConfig);
+        signInAnonymously(getAuth(app)).then(() => {
+            console.log("Koneksi DigitalFlood Aktif");
+        }).catch((err) => {
+            console.warn("Gagal Login Anonim:", err.message);
+        });
+    } catch (e) {
+        console.error("Gagal Inisialisasi Firebase:", e.message);
+    }
+});
+</script>
+</body>
+</html>
